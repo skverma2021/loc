@@ -1,0 +1,143 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+
+interface LocationData {
+  latitude: number;
+  longitude: number;
+  city: string;
+  country: string;
+  loading: boolean;
+  error: string | null;
+}
+
+export default function LocationDisplay() {
+  const [location, setLocation] = useState<LocationData>({
+    latitude: 0,
+    longitude: 0,
+    city: '',
+    country: '',
+    loading: true,
+    error: null,
+  });
+
+  useEffect(() => {
+    // Check if geolocation is supported
+    if (!navigator.geolocation) {
+      setLocation((prev) => ({
+        ...prev,
+        loading: false,
+        error: 'Geolocation is not supported by your browser',
+      }));
+      return;
+    }
+
+    // Get user's location
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+
+        try {
+          // Use reverse geocoding API to get city and country
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+          );
+
+          if (!response.ok) {
+            throw new Error('Failed to fetch location data');
+          }
+
+          const data = await response.json();
+          const city = data.address?.city || data.address?.town || 'Unknown';
+          const country = data.address?.country || 'Unknown';
+
+          setLocation({
+            latitude,
+            longitude,
+            city,
+            country,
+            loading: false,
+            error: null,
+          });
+        } catch (err) {
+          setLocation((prev) => ({
+            ...prev,
+            latitude,
+            longitude,
+            loading: false,
+            error: `Coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)} (Location name failed to load)`,
+          }));
+        }
+      },
+      (error) => {
+        setLocation((prev) => ({
+          ...prev,
+          loading: false,
+          error: `Error getting location: ${error.message}`,
+        }));
+      }
+    );
+  }, []);
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-linear-to-br from-blue-50 to-indigo-100">
+      <div className="bg-white rounded-lg shadow-2xl p-8 max-w-md w-full">
+        <h1 className="text-3xl font-bold text-gray-800 mb-6 text-center">
+          Your Location
+        </h1>
+
+        {location.loading ? (
+          <div className="text-center">
+            <div className="inline-block">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+            </div>
+            <p className="text-gray-600 mt-4">Detecting your location...</p>
+          </div>
+        ) : location.error ? (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+            <p className="text-red-700 text-sm">{location.error}</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="bg-indigo-50 rounded-lg p-4">
+              <p className="text-gray-600 text-sm font-semibold">City</p>
+              <p className="text-gray-900 text-2xl font-bold">{location.city}</p>
+            </div>
+
+            <div className="bg-indigo-50 rounded-lg p-4">
+              <p className="text-gray-600 text-sm font-semibold">Country</p>
+              <p className="text-gray-900 text-2xl font-bold">{location.country}</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-blue-50 rounded-lg p-4">
+                <p className="text-gray-600 text-xs font-semibold uppercase">
+                  Latitude
+                </p>
+                <p className="text-gray-900 text-lg font-bold">
+                  {location.latitude.toFixed(4)}
+                </p>
+              </div>
+
+              <div className="bg-blue-50 rounded-lg p-4">
+                <p className="text-gray-600 text-xs font-semibold uppercase">
+                  Longitude
+                </p>
+                <p className="text-gray-900 text-lg font-bold">
+                  {location.longitude.toFixed(4)}
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => window.location.reload()}
+              className="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
+            >
+              Refresh Location
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
