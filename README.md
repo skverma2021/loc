@@ -6,6 +6,7 @@ A Next.js application that detects and displays the user's geographic location i
 
 - **Browser Geolocation**: Uses the browser's Geolocation API to detect user location
 - **Reverse Geocoding**: Converts coordinates to city and country using OpenStreetMap Nominatim API
+- **Interactive Map**: Leaflet-based map visualization showing your location with a custom marker
 - **Responsive Design**: Built with Tailwind CSS for a modern, mobile-friendly interface
 - **Error Handling**: Graceful error messages if geolocation is unavailable or fails
 - **Refresh Functionality**: Button to re-detect location on demand
@@ -38,8 +39,17 @@ npm start
 - **LocationDisplay Component** (app/components/LocationDisplay.tsx):
   - Client-side component ('use client') that handles geolocation detection
   - Uses React hooks (useState, useEffect) to manage location state
+  - Dynamically imports MapComponent to avoid SSR issues
   - Fetches reverse geocoding data from OpenStreetMap Nominatim API
   - Displays loading state, errors, and location information
+  - Two-column responsive layout: data on left, map on right
+
+- **MapComponent** (`app/components/MapComponent.tsx`):
+  - Interactive Leaflet map powered by OpenStreetMap tiles
+  - Automatically centers on detected location
+  - Custom blue marker with location popup
+  - Dynamic marker updates when location changes
+  - Zoom level 13 for optimal city-level viewing
 
 - **Main Page** (app/page.tsx):
   - Imports and renders the LocationDisplay component
@@ -53,6 +63,26 @@ The Geolocation API is supported in all modern browsers:
 - Opera 10.6+
 
 Note: Users must grant permission for the app to access their location.
+
+## Dependencies
+
+### Core Libraries
+- **Next.js 16.1.6**: React framework with App Router
+- **React 19**: UI library
+- **TypeScript**: Type safety
+
+### Mapping
+- **Leaflet**: Open-source JavaScript library for interactive maps
+- **react-leaflet**: React components for Leaflet
+- **@types/leaflet**: TypeScript type definitions
+
+### Styling
+- **Tailwind CSS v4**: Utility-first CSS framework
+
+### APIs
+- **Browser Geolocation API**: Device location detection
+- **OpenStreetMap Nominatim**: Free reverse geocoding service
+- **OpenStreetMap Tiles**: Free map tile provider
 
 ## Troubleshooting
 

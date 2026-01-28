@@ -107,8 +107,30 @@ npm start
 ✓ Production build successful  
 ✓ Development server running on http://localhost:3000
 
-## Next Steps (Optional Enhancements)
-- Add map visualization using Leaflet or Mapbox
+## Map Feature Implementation
+
+### MapComponent (`app/components/MapComponent.tsx`)
+- **Library**: Leaflet + react-leaflet
+- **Tiles**: OpenStreetMap (free, no API key required)
+- **Features**:
+  - Interactive map with scroll wheel zoom
+  - Custom blue marker with popup showing city, country, and coordinates
+  - Dynamic updates when location changes
+  - Zoom level 13 for city-level view
+  - Responsive sizing (height: 24rem)
+
+### Integration
+- MapComponent imported dynamically to avoid SSR issues
+- Responsive two-column layout:
+  - **Left**: Location data cards (city, country, latitude, longitude)
+  - **Right**: Interactive map with marker
+- Mobile-friendly: Stacks to single column on small screens
+
+### New Dependencies Added
+- `leaflet` - Map library
+- `react-leaflet` - React integration
+- `@types/leaflet` - TypeScript definitions
+- ✓ Add map visualization using Leaflet or Mapbox (COMPLETED)
 - Save location history to localStorage
 - Add weather data integration
 - Implement timezone detection
