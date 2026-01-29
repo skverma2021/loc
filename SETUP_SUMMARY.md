@@ -6,6 +6,9 @@ A Next.js application that detects and displays the user's geographic location (
 ## Key Features Implemented
 ✓ Browser Geolocation API integration  
 ✓ OpenStreetMap reverse geocoding  
+✓ Timezone detection from coordinates  
+✓ Local time display in detected timezone  
+✓ Interactive Leaflet map visualization  
 ✓ Responsive Tailwind CSS UI  
 ✓ Error handling for unsupported browsers  
 ✓ Loading states and animations  
@@ -130,10 +133,32 @@ npm start
 - `leaflet` - Map library
 - `react-leaflet` - React integration
 - `@types/leaflet` - TypeScript definitions
+
+## Timezone Detection Implementation
+
+### Timezone Utils (`app/utils/timezoneUtils.ts`)
+- **detectTimezone()**: Fetches timezone from coordinates
+- **formatTimeInTimezone()**: Formats current time in detected timezone
+- Uses `Intl.DateTimeFormat` for robust timezone handling
+- Fallback to browser timezone if API lookup fails
+- Calculates UTC offset for the timezone
+
+### Integration
+- Parallel API calls: Geolocation + Timezone detection
+- Timezone name displayed in green info card
+- Current local time shown in amber card with monospace font
+- Automatic refresh of time when location changes
+
+### Display Elements
+- **Timezone Card**: Shows full timezone name (e.g., "America/Los_Angeles")
+- **Local Time Card**: Shows current time formatted for that timezone
+- Format: "Mon, Jan 27, 02:35:48 PM"
+
+## Next Steps (Optional Enhancements)
 - ✓ Add map visualization using Leaflet or Mapbox (COMPLETED)
+- ✓ Implement timezone detection (COMPLETED)
 - Save location history to localStorage
 - Add weather data integration
-- Implement timezone detection
 - Add address parsing for street-level detail
 - PWA offline support
 

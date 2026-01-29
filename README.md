@@ -6,6 +6,7 @@ A Next.js application that detects and displays the user's geographic location i
 
 - **Browser Geolocation**: Uses the browser's Geolocation API to detect user location
 - **Reverse Geocoding**: Converts coordinates to city and country using OpenStreetMap Nominatim API
+- **Timezone Detection**: Automatically detects timezone from coordinates and displays local time
 - **Interactive Map**: Leaflet-based map visualization showing your location with a custom marker
 - **Responsive Design**: Built with Tailwind CSS for a modern, mobile-friendly interface
 - **Error Handling**: Graceful error messages if geolocation is unavailable or fails
@@ -41,6 +42,8 @@ npm start
   - Uses React hooks (useState, useEffect) to manage location state
   - Dynamically imports MapComponent to avoid SSR issues
   - Fetches reverse geocoding data from OpenStreetMap Nominatim API
+  - Detects timezone using coordinates
+  - Formats current local time for the detected timezone
   - Displays loading state, errors, and location information
   - Two-column responsive layout: data on left, map on right
 
@@ -50,6 +53,11 @@ npm start
   - Custom blue marker with location popup
   - Dynamic marker updates when location changes
   - Zoom level 13 for optimal city-level viewing
+
+- **Timezone Utils** (`app/utils/timezoneUtils.ts`):
+  - `detectTimezone()`: Detects timezone from latitude/longitude
+  - `formatTimeInTimezone()`: Formats current time in detected timezone
+  - Fallback to browser's timezone if API lookup fails
 
 - **Main Page** (app/page.tsx):
   - Imports and renders the LocationDisplay component

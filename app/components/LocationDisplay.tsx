@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import dynamic from 'next/dynamic';
+import { detectTimezone, formatTimeInTimezone } from '@/app/utils/timezoneUtils';
 
 // Dynamically import MapComponent to handle client-side only rendering
 const MapComponent = dynamic(() => import('./MapComponent'), {
@@ -14,6 +15,8 @@ interface LocationData {
   longitude: number;
   city: string;
   country: string;
+  timezone: string;
+  currentTime: string;
   loading: boolean;
   error: string | null;
 }
@@ -24,6 +27,8 @@ export default function LocationDisplay() {
     longitude: 0,
     city: '',
     country: '',
+    timezone: '',
+    currentTime: '',
     loading: true,
     error: null,
   });
@@ -45,24 +50,30 @@ export default function LocationDisplay() {
         const { latitude, longitude } = position.coords;
 
         try {
-          // Use reverse geocoding API to get city and country
-          const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
-          );
+          // Parallel API calls for location and timezone data
+          const [geoResponse, timezoneData] = await Promise.all([
+            fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+            ),
+            detectTimezone(latitude, longitude),
+          ]);
 
-          if (!response.ok) {
+          if (!geoResponse.ok) {
             throw new Error('Failed to fetch location data');
           }
 
-          const data = await response.json();
+          const data = await geoResponse.json();
           const city = data.address?.city || data.address?.town || 'Unknown';
           const country = data.address?.country || 'Unknown';
+          const currentTime = formatTimeInTimezone(timezoneData.timezone);
 
           setLocation({
             latitude,
             longitude,
             city,
             country,
+            timezone: timezoneData.timezone,
+            currentTime,
             loading: false,
             error: null,
           });
@@ -136,6 +147,16 @@ export default function LocationDisplay() {
                     {location.longitude.toFixed(4)}
                   </p>
                 </div>
+              </div>
+
+              <div className="bg-green-50 rounded-lg p-4">
+                <p className="text-gray-600 text-sm font-semibold">Timezone</p>
+                <p className="text-gray-900 text-xl font-bold">{location.timezone}</p>
+              </div>
+
+              <div className="bg-amber-50 rounded-lg p-4">
+                <p className="text-gray-600 text-sm font-semibold">Local Time</p>
+                <p className="text-gray-900 text-lg font-mono">{location.currentTime}</p>
               </div>
 
               <button
