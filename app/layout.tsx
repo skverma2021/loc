@@ -27,8 +27,18 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <h1>App Created by SK Verma</h1>
         {children}
+        <footer style={{
+          textAlign: 'center',
+          padding: '2rem',
+          marginTop: 'auto',
+          fontSize: '0.9rem',
+          color: '#666',
+          fontFamily: 'var(--font-geist-sans), sans-serif',
+          borderTop: '1px solid #eee'
+        }}>
+          Created by SK Verma (without writing a single line of code!). Welcome to AI age!
+        </footer>
       </body>
     </html>
   );
